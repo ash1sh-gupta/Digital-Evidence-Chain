@@ -1,0 +1,48 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: dec-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dec_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dec_password}
+      POSTGRES_DB: ${POSTGRES_DB:-digital_evidence_chain}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: 
+      context: ./backend
+    container_name: dec-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/${POSTGRES_DB:-digital_evidence_chain}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER:-dec_admin}
+      - SPRING_DATASOURCE_PASSWORD=${POSTGRES_PASSWORD:-dec_password}
+      - JWT_SECRET=${JWT_SECRET}
+      - EVIDENCE_STORAGE_PATH=/storage
+    volumes:
+      - ./storage:/storage
+      - ./keys:/keys
+    depends_on:
+      - db
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: dec-frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8080/api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

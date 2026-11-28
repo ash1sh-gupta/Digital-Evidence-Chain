@@ -1,0 +1,11 @@
+ALTER TABLE evidence ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT TRUE;
+
+CREATE TABLE custody_log (
+    id BIGSERIAL PRIMARY KEY,
+    evidence_id BIGINT NOT NULL,
+    action VARCHAR(50) NOT NULL,
+    user_id BIGINT NOT NULL,
+    log_timestamp TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_custody_evidence FOREIGN KEY (evidence_id) REFERENCES evidence(id) ON DELETE CASCADE,
+    CONSTRAINT fk_custody_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
